@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng - ShoesShop</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .cart-container {
+            padding: 40px 0;
+            min-height: 60vh;
+        }
+
+        .cart-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+            margin-top: 32px;
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-item-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .cart-item-size {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        .cart-item-price {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .remove-btn {
+            color: #ef4444;
+            padding: 8px;
+            transition: background 0.3s;
+            border-radius: 4px;
+        }
+
+        .remove-btn:hover {
+            background: #fee2e2;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+
+        .quantity-btn {
+            padding: 8px 12px;
+            transition: background 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .quantity-value {
+            width: 40px;
+            text-align: center;
+        }
+
+        .cart-summary {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+        }
+
+        .summary-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .summary-row.total {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+
+        .summary-label {
+            color: #6b7280;
+        }
+
+        .summary-value {
+            font-weight: 600;
+        }
+
+        .summary-total {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .checkout-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .continue-shopping {
+            width: 100%;
+            padding: 14px;
+            background: white;
+            border: 1px solid #d1d5db;
+            color: #333;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 12px;
+            transition: all 0.3s;
+        }
+
+        .continue-shopping:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .benefits {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .benefits h3 {
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .benefits ul {
+            list-style: none;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .benefits li {
+            margin-bottom: 8px;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-cart-icon {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 24px;
+            color: #9ca3af;
+        }
+
+        .empty-cart h2 {
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .empty-cart p {
+            color: #6b7280;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .cart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-summary {
+                position: static;
+            }
+
+            .cart-item {
+                flex-direction: column;
+            }
+
+            .cart-item-actions {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="index.html"><h1>ShoesShop</h1></a>
+                </div>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Trang chủ</a>
+                    <a href="products.html" class="nav-link">Sản phẩm</a>
+                    <a href="products.html?category=nam" class="nav-link">Nam</a>
+                    <a href="products.html?category=nu" class="nav-link">Nữ</a>
+                    <a href="products.html?category=sale" class="nav-link">Sale</a>
+                </nav>
+                <div class="header-icons">
+                    <button class="icon-btn">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                            <circle cx="9" cy="9" r="7"></circle>
+                            <path d="M14 14l5 5"></path>
+                        </svg>
+                    </button>
+                    <button class="icon-btn">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                            <path d="M17 18v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="10" cy="5" r="4"></circle>
+                        </svg>
+                    </button>
+                    <a href="cart.html" class="icon-btn cart-btn">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6l-3-4z"></path>
+                            <line x1="3" y1="6" x2="17" y2="6"></line>
+                            <path d="M13 10a3 3 0 0 1-6 0"></path>
+                        </svg>
+                        <span class="cart-count">2</span>
+                    </a>
+                    <button class="menu-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cart Content -->
+    <div class="container cart-container">
+        <h1 class="products-title">Giỏ Hàng Của Bạn</h1>
+
+        <div class="cart-grid">
+            <!-- Cart Items -->
+            <div class="cart-items">
+                <div class="cart-item">
+                    <div class="cart-item-image">
+                        <img src="https://images.unsplash.com/photo-1608384177866-0bca0d225435?w=200" alt="Nike Air Max 270">
+                    </div>
+                    <div class="cart-item-details">
+                        <h3 class="cart-item-name">Nike Air Max 270</h3>
+                        <p class="cart-item-size">Size: 42</p>
+                        <p class="cart-item-price">2,890,000đ</p>
+                    </div>
+                    <div class="cart-item-actions">
+                        <button class="remove-btn">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+                                    <line x1="4" y1="8" x2="12" y2="8"></line>
+                                </svg>
+                            </button>
+                            <span class="quantity-value">1</span>
+                            <button class="quantity-btn">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+                                    <line x1="8" y1="4" x2="8" y2="12"></line>
+                                    <line x1="4" y1="8" x2="12" y2="8"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cart-item">
+                    <div class="cart-item-image">
+                        <img src="https://images.unsplash.com/photo-1605348532760-6753d2c43329?w=200" alt="Jordan Retro High">
+                    </div>
+                    <div class="cart-item-details">
+                        <h3 class="cart-item-name">Jordan Retro High</h3>
+                        <p class="cart-item-size">Size: 41</p>
+                        <p class="cart-item-price">4,590,000đ</p>
+                    </div>
+                    <div class="cart-item-actions">
+                        <button class="remove-btn">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+                                    <line x1="4" y1="8" x2="12" y2="8"></line>
+                                </svg>
+                            </button>
+                            <span class="quantity-value">1</span>
+                            <button class="quantity-btn">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+                                    <line x1="8" y1="4" x2="8" y2="12"></line>
+                                    <line x1="4" y1="8" x2="12" y2="8"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="cart-summary">
+                <h2 class="summary-title">Tóm Tắt Đơn Hàng</h2>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Tạm tính:</span>
+                    <span class="summary-value">7,480,000đ</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Phí vận chuyển:</span>
+                    <span class="summary-value" style="color: #16a34a;">Miễn phí</span>
+                </div>
+                
+                <div class="summary-row total">
+                    <span style="font-size: 18px; font-weight: 600;">Tổng cộng:</span>
+                    <span class="summary-total">7,480,000đ</span>
+                </div>
+
+                <button class="checkout-btn">Thanh Toán</button>
+                <a href="products.html">
+                    <button class="continue-shopping">Tiếp tục mua sắm</button>
+                </a>
+
+                <div class="benefits">
+                    <h3>Ưu đãi:</h3>
+                    <ul>
+                        <li>✓ Miễn phí vận chuyển toàn quốc</li>
+                        <li>✓ Đổi trả miễn phí trong 7 ngày</li>
+                        <li>✓ Bảo hành 6 tháng</li>
+                        <li>✓ Tích điểm thành viên</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3 class="footer-title">ShoesShop</h3>
+                    <p class="footer-text">
+                        Cửa hàng giày thể thao hàng đầu Việt Nam với đa dạng mẫu mã, 
+                        chất lượng cao và giá cả phải chăng.
+                    </p>
+                </div>
+                <div class="footer-col">
+                    <h3 class="footer-title">Liên kết</h3>
+                    <ul class="footer-links">
+                        <li><a href="products.html">Sản phẩm</a></li>
+                        <li><a href="#">Về chúng tôi</a></li>
+                        <li><a href="#">Liên hệ</a></li>
+                        <li><a href="#">Chính sách đổi trả</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3 class="footer-title">Liên hệ</h3>
+                    <ul class="footer-contact">
+                        <li>📞 0123 456 789</li>
+                        <li>✉️ info@shoesshop.vn</li>
+                        <li>📍 123 Đường ABC, TP.HCM</li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3 class="footer-title">Mạng xã hội</h3>
+                    <div class="social-links">
+                        <a href="#" class="social-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                            </svg>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 ShoesShop. Tất cả quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
